@@ -1,0 +1,29 @@
+sequenceDiagram
+  actor U as Пользователь
+  participant C as web-client
+  participant G as api-gateway
+  participant T as task-service
+  participant D as diary-service
+  participant DB as task_db
+  U->>C: Ввести задачу и нажать «Добавить»
+  C->>G: POST /graphql mutation createTask (Bearer JWT)
+  G->>G: Проверить JWT, извлечь userId
+  alt токен недействителен
+    G-->>C: errors: UNAUTHENTICATED
+    C-->>U: Экран входа
+  else токен верен
+    G->>T: POST /tasks, x-user-id
+    T->>T: requireUser → валидация Mongoose
+    T->>DB: insertOne(task)
+    DB-->>T: _id
+    T-->>G: 201 taskView
+    G-->>C: data.createTask
+    C->>G: query daySummary(date)
+    par параллельно
+      G->>T: GET /tasks?date
+    and
+      G->>D: GET /entries?date
+    end
+    G-->>C: сводка дня
+    C-->>U: Обновлённый список и прогресс
+  end

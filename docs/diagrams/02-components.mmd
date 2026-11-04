@@ -1,0 +1,35 @@
+flowchart LR
+  Browser[Браузер пользователя]
+  subgraph Client[web-client · Nginx]
+    SPA[SPA: index.html, app.js]
+    Proxy[reverse proxy /graphql]
+  end
+  subgraph GW[api-gateway · Apollo Server]
+    Schema[GraphQL SDL schema]
+    JWT[JWT middleware]
+    Res[Resolvers · Facade / Aggregator]
+    SC[ServiceClient ×3]
+  end
+  subgraph AuthS[auth-service · Express MVC]
+    AR[routes] --> AC[controllers] --> AM[models: User]
+    AC --> AV[views: userView]
+  end
+  subgraph TaskS[task-service · Express MVC]
+    TR[routes] --> TC[controllers] --> TM[models: Task]
+    TC --> TV[views: taskView]
+  end
+  subgraph DiaryS[diary-service · Express MVC]
+    DR[routes] --> DC[controllers] --> DM[models: Entry]
+    DC --> DV[views: entryView]
+  end
+  ADB[(auth_db)]
+  TDB[(task_db)]
+  DDB[(diary_db)]
+  Browser -->|HTTPS| SPA
+  SPA -->|GraphQL POST| Proxy --> JWT --> Schema --> Res --> SC
+  SC -->|REST/JSON| AR
+  SC -->|REST/JSON + x-user-id| TR
+  SC -->|REST/JSON + x-user-id| DR
+  AM --> ADB
+  TM --> TDB
+  DM --> DDB

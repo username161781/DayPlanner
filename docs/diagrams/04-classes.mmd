@@ -1,0 +1,79 @@
+classDiagram
+  class User {
+    +ObjectId id
+    +String email
+    +String name
+    -String passwordHash
+    +Date createdAt
+  }
+  class Task {
+    +ObjectId id
+    +String userId
+    +String date
+    +String title
+    +String description
+    +Priority priority
+    +String startTime
+    +TaskStatus status
+  }
+  class DiaryEntry {
+    +ObjectId id
+    +String userId
+    +String date
+    +String title
+    +String content
+    +int mood
+    +String[] tags
+  }
+  class Priority {
+    <<enumeration>>
+    LOW
+    MEDIUM
+    HIGH
+  }
+  class TaskStatus {
+    <<enumeration>>
+    PLANNED
+    IN_PROGRESS
+    DONE
+    CANCELLED
+  }
+  class AuthController {
+    +register(req, res)
+    +login(req, res)
+    +me(req, res)
+  }
+  class TaskController {
+    +list(req, res)
+    +create(req, res)
+    +update(req, res)
+    +remove(req, res)
+  }
+  class EntryController {
+    +list(req, res)
+    +create(req, res)
+    +update(req, res)
+    +remove(req, res)
+  }
+  class SortStrategy {
+    <<interface>>
+    +compare(a, b) int
+  }
+  class ServiceClient {
+    -String baseUrl
+    +request(method, path, userId, body)
+  }
+  class Resolvers {
+    +Query.daySummary(date)
+    +Query.tasks(date, sort)
+    +Mutation.createTask(input)
+  }
+  User "1" -- "0..*" Task : владеет
+  User "1" -- "0..*" DiaryEntry : владеет
+  Task --> Priority
+  Task --> TaskStatus
+  AuthController ..> User
+  TaskController ..> Task
+  TaskController ..> SortStrategy
+  EntryController ..> DiaryEntry
+  Resolvers --> "3" ServiceClient

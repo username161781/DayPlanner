@@ -1,0 +1,40 @@
+flowchart TB
+  Dev[Разработчик · IntelliJ IDEA] -->|git push| Git[(git-репозиторий)]
+  Git -->|webhook| Jenkins[Jenkins · Jenkinsfile]
+  Jenkins -->|docker push| Reg[(Docker Registry)]
+  Jenkins -->|kubectl apply / set image| K8s
+  User[Пользователь · браузер] -->|http://dayplanner.local| Ing
+  subgraph K8s[Kubernetes-кластер · namespace dayplanner]
+    Ing[Ingress nginx / NodePort 30080]
+    subgraph WC[Deployment web-client ×2]
+      W1[pod nginx]
+    end
+    subgraph GWD[Deployment api-gateway ×2]
+      G1[pod :4000]
+    end
+    subgraph AD[Deployment auth-service ×2]
+      A1[pod :4001]
+    end
+    subgraph TD[Deployment task-service ×2]
+      T1[pod :4002]
+    end
+    subgraph DD[Deployment diary-service ×2]
+      D1[pod :4003]
+    end
+    subgraph MS[StatefulSet mongodb ×1]
+      M1[(pod mongo:7 + PVC 1Gi)]
+    end
+    CM[ConfigMap dayplanner-config]
+    SEC[Secret dayplanner-secret]
+    Ing --> W1 --> G1
+    G1 --> A1
+    G1 --> T1
+    G1 --> D1
+    A1 --> M1
+    T1 --> M1
+    D1 --> M1
+    CM -.-> G1
+    SEC -.-> G1
+    SEC -.-> A1
+  end
+  Reg -.->|pull image| K8s
