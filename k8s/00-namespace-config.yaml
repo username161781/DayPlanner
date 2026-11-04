@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dayplanner
+---
+# Externalized Configuration: адреса сервисов
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dayplanner-config
+  namespace: dayplanner
+data:
+  AUTH_URL: http://auth-service:4001
+  TASK_URL: http://task-service:4002
+  DIARY_URL: http://diary-service:4003
+  AUTH_MONGO_URI: mongodb://mongodb:27017/auth_db
+  TASK_MONGO_URI: mongodb://mongodb:27017/task_db
+  DIARY_MONGO_URI: mongodb://mongodb:27017/diary_db
+---
+# Секреты вне кода (NFR-06). В реальном окружении создаётся командой
+# kubectl create secret generic dayplanner-secret --from-literal=JWT_SECRET=...
+apiVersion: v1
+kind: Secret
+metadata:
+  name: dayplanner-secret
+  namespace: dayplanner
+type: Opaque
+stringData:
+  JWT_SECRET: change-me-in-production

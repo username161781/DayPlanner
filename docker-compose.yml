@@ -1,0 +1,57 @@
+# Локальный запуск всей системы: docker compose up --build  →  http://localhost:8080
+services:
+  mongodb:
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      retries: 5
+
+  auth-service:
+    build: ./services/auth-service
+    image: dayplanner/auth-service:1.0
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/auth_db
+      JWT_SECRET: ${JWT_SECRET:-change-me}
+    depends_on:
+      mongodb: { condition: service_healthy }
+
+  task-service:
+    build: ./services/task-service
+    image: dayplanner/task-service:1.0
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/task_db
+    depends_on:
+      mongodb: { condition: service_healthy }
+
+  diary-service:
+    build: ./services/diary-service
+    image: dayplanner/diary-service:1.0
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/diary_db
+    depends_on:
+      mongodb: { condition: service_healthy }
+
+  api-gateway:
+    build: ./api-gateway
+    image: dayplanner/api-gateway:1.0
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-change-me}
+      AUTH_URL: http://auth-service:4001
+      TASK_URL: http://task-service:4002
+      DIARY_URL: http://diary-service:4003
+    depends_on: [auth-service, task-service, diary-service]
+    ports:
+      - "4000:4000"   # GraphQL Sandbox: http://localhost:4000/graphql
+
+  web-client:
+    build: ./web-client
+    image: dayplanner/web-client:1.0
+    depends_on: [api-gateway]
+    ports:
+      - "8080:80"
+
+volumes:
+  mongo-data:

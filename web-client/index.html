@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DayPlanner — дневник и задачи на день</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Экран входа -->
+  <section id="auth" class="card auth hidden">
+    <h1>DayPlanner</h1>
+    <p class="muted">Дневник и план дня в одном месте</p>
+    <div class="tabs">
+      <button data-mode="login" class="tab active">Вход</button>
+      <button data-mode="register" class="tab">Регистрация</button>
+    </div>
+    <form id="authForm">
+      <input name="name" placeholder="Имя" class="reg-only hidden">
+      <input name="email" type="email" placeholder="E-mail" required>
+      <input name="password" type="password" placeholder="Пароль (от 6 символов)" required minlength="6">
+      <button type="submit" class="primary">Войти</button>
+      <p id="authError" class="error"></p>
+    </form>
+  </section>
+
+  <!-- Основной экран -->
+  <main id="app" class="hidden">
+    <header class="top">
+      <strong>DayPlanner</strong>
+      <div class="date-nav">
+        <button id="prevDay" aria-label="Предыдущий день">‹</button>
+        <input type="date" id="date">
+        <button id="nextDay" aria-label="Следующий день">›</button>
+      </div>
+      <span id="userName" class="muted"></span>
+      <button id="logout">Выйти</button>
+    </header>
+
+    <section class="card summary" id="summary"></section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Задачи на день</h2>
+        <form id="taskForm" class="row">
+          <input name="title" placeholder="Новая задача" required>
+          <input name="startTime" type="time">
+          <select name="priority">
+            <option value="LOW">Низкий</option>
+            <option value="MEDIUM" selected>Средний</option>
+            <option value="HIGH">Высокий</option>
+          </select>
+          <button class="primary">Добавить</button>
+        </form>
+        <label class="muted small">Сортировка:
+          <select id="sort"><option value="time">по времени</option><option value="priority">по приоритету</option></select>
+        </label>
+        <ul id="tasks" class="list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Дневник</h2>
+        <form id="entryForm">
+          <input name="title" placeholder="Заголовок записи" required>
+          <textarea name="content" rows="4" placeholder="Как прошёл день?"></textarea>
+          <div class="row">
+            <label class="muted small">Настроение
+              <select name="mood"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+            </label>
+            <input name="tags" placeholder="Теги через запятую">
+            <button class="primary">Сохранить</button>
+          </div>
+        </form>
+        <ul id="entries" class="list"></ul>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
